@@ -1,0 +1,11 @@
+{
+  "_": "Festgeschriebene Testvektoren von Protokoll Version 1 (hexadezimal). Eingaben stehen in tests/protocol.test.mjs.",
+  "contentKey": "e2ec53c7f3039ea8c35179edca1533f44a71b1e756f73c7059e1f60d7fbc49a8",
+  "accessToken": "7b6c3db1008a880d814acd031d4369b62723c385774232585b955ee02029a92d",
+  "accessVerifier": "b59efa5502ebc174f945028cd5c8b4b63c533863975161f239a31c8f655438a4",
+  "deleteToken": "3e03c0bd6b1bf84b5d4a3b8210c6084928d32ed7f484fddaba4936d8d9ec29af",
+  "deleteVerifier": "91dd7cd09dcc72489ac6382f188a943ca1bdd490d7890045dfa6826709ea07dc",
+  "pwStretched": "9d32123e7a5416db356d9bfac43ac684a6320abbdbfc4d5ea14c7f5dcc666732",
+  "pwContentKey": "8e65c373edb06a4c148fc11615abee56e01a894b5a840ff7ade034bc414eff9f",
+  "pwAccessToken": "5ac8a33a2dc64ecd970ac428bbfb6c9dc09a1da3a14b1d5f7f5b9ae18382b6d8"
+}

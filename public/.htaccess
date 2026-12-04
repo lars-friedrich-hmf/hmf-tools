@@ -1,0 +1,28 @@
+# Webroot von HMF Tools. Alles außer vorhandenen Dateien geht an index.php.
+Options -Indexes -MultiViews
+DirectoryIndex index.php
+
+# Grobe äußere Grenze für Anfragen (51 MB). Das genaue Limit setzt die Anwendung (max_share_bytes).
+LimitRequestBody 53477376
+
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+    RewriteCond %{REQUEST_FILENAME} !-f
+    RewriteRule ^ index.php [L]
+</IfModule>
+
+<IfModule mod_headers.c>
+    Header always set X-Content-Type-Options "nosniff"
+    Header always set Referrer-Policy "no-referrer"
+    # Gebaute Dateien tragen ihre Version im Pfad und dürfen lange im Cache bleiben.
+    <FilesMatch "\.(js|css|woff2|svg|png)$">
+        Header set Cache-Control "public, max-age=31536000, immutable"
+        Header set Cross-Origin-Resource-Policy "same-origin"
+    </FilesMatch>
+</IfModule>
+
+<IfModule mod_mime.c>
+    AddType text/javascript .js
+    AddType font/woff2 .woff2
+    AddType image/svg+xml .svg
+</IfModule>

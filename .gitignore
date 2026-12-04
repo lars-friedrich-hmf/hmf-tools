@@ -1,0 +1,8 @@
+/node_modules/
+/var/
+/build/
+/public/assets/
+/config/config.php
+/tests/.tmp/
+/.idea/
+.DS_Store

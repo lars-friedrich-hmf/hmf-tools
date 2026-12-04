@@ -1,0 +1,12 @@
+# Nur für lokale Setups, in denen der Projektordner selbst der Webroot ist.
+# Im Betrieb zeigt der Webroot direkt auf public/, dann wird diese Datei nicht gebraucht.
+# Jede Anfrage landet in public/. Quellcode, Konfiguration und Daten sind so von außen nicht erreichbar.
+Options -Indexes
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+    RewriteCond %{ENV:REDIRECT_STATUS} ^$
+    RewriteRule ^(.*)$ public/$1 [L]
+</IfModule>
+<IfModule !mod_rewrite.c>
+    Require all denied
+</IfModule>
