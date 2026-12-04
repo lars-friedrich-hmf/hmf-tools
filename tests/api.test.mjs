@@ -556,7 +556,7 @@ test('Seiten: Sicherheitskopfzeilen, keine Cookies, keine fremden Quellen', asyn
       for (const [tag, url] of body.matchAll(/<[a-z]+\s[^>]*?href="([^"]+)"[^>]*>/g)) {
         if ((url.startsWith('/') && !url.startsWith('//')) || url.startsWith('#')) continue;
         assert.match(tag, /^<a\s/, `${path}: ${tag}`);
-        assert.match(url, /^https:\/\/hmforge\.de\//, `${path}: ${url}`);
+        assert.match(url, /^https:\/\/(hmforge\.de\/|github\.com\/[a-z0-9-]+\/hmf-tools$)/, `${path}: ${url}`);
         assert.match(tag, /rel="noopener noreferrer"/, `${path}: ${tag}`);
         assert.match(tag, /target="_blank"/, `${path}: ${tag}`);
       }
@@ -567,7 +567,7 @@ test('Seiten: Sicherheitskopfzeilen, keine Cookies, keine fremden Quellen', asyn
   assert.equal((await fetch(backend.baseUrl + '/', { method: 'POST' })).status, 405);
 
   const home = await (await fetch(backend.baseUrl + '/')).text();
-  for (const text of ['Passwörter und Dateien sicher verschicken', 'Ohne Anmeldung · Sicher · Kostenlos', 'So läuft es ab', 'Passwort erzeugen', 'Animation anhalten', 'HMF Tools ist ein Projekt von HM Forge.', '<a class="hd__link" href="/passwort-generator"><span class="hd__full">Passwort-Generator</span><span class="hd__short">Generator</span></a>', 'Open Source', 'Quellcode', 'höchstens 50 MB', 'Der Browser verschlüsselt alles, bevor es das Gerät verlässt. Öffnen kann nur, wer den vollständigen Link hat.', 'Text einfügen', 'und / oder', 'Dateien hierher ziehen', 'Dateien auswählen', 'Bis zu 20 Dateien', 'Einstellungen', 'Läuft ab nach', 'Nur einmal öffnen', 'Leser darf löschen', 'Löschen nach', 'Zusätzliches Passwort', 'Nicht einmal wir als Betreiber', 'Missbrauch melden', 'Verschlüsseln und Link erstellen', 'Diesen Link nicht weitergeben', 'Der Schlüssel steckt im Leselink. Er gehört nur an Personen, die den Inhalt sehen dürfen.', 'Datenschutz', 'Impressum', 'So funktioniert’s']) {
+  for (const text of ['Passwörter und Dateien sicher verschicken', 'Ohne Anmeldung · Sicher · Kostenlos', 'So läuft es ab', 'Passwort erzeugen', 'Animation anhalten', 'HMF Tools ist ein Projekt von HM Forge.', '<a class="hd__link" href="/passwort-generator"><span class="hd__full">Passwort-Generator</span><span class="hd__short">Generator</span></a>', 'Open Source', 'Klon mich', 'höchstens 50 MB', 'Der Browser verschlüsselt alles, bevor es das Gerät verlässt. Öffnen kann nur, wer den vollständigen Link hat.', 'Text einfügen', 'und / oder', 'Dateien hierher ziehen', 'Dateien auswählen', 'Bis zu 20 Dateien', 'Einstellungen', 'Läuft ab nach', 'Nur einmal öffnen', 'Leser darf löschen', 'Löschen nach', 'Zusätzliches Passwort', 'Nicht einmal wir als Betreiber', 'Missbrauch melden', 'Verschlüsseln und Link erstellen', 'Diesen Link nicht weitergeben', 'Der Schlüssel steckt im Leselink. Er gehört nur an Personen, die den Inhalt sehen dürfen.', 'Datenschutz', 'Impressum', 'So funktioniert’s']) {
     assert.ok(home.includes(text), text);
   }
   assert.match(home, /<input type="radio" name="expires" id="expires-604800" value="604800" checked><span>7 Tage<\/span>/);
@@ -591,7 +591,13 @@ test('Seiten: Sicherheitskopfzeilen, keine Cookies, keine fremden Quellen', asyn
     assert.ok(how.includes(text), text);
   }
   assert.match(how, /<script type="module" src="\/assets\/[0-9a-f]+\/js\/how\.js">/);
-  if (!backend.external) assert.ok(how.includes('Der Link zum Repository folgt.'));
+  assert.match(how, /<a class="btn" href="https:\/\/github\.com\/[a-z0-9-]+\/hmf-tools" rel="noopener noreferrer" target="_blank">Zum Quellcode<\/a>/);
+  assert.match(home, /<code>git clone https:\/\/github\.com\/[a-z0-9-]+\/hmf-tools\.git<\/code>/);
+  // Jede Seite hat ihre eigene Beschreibung; Fehlerseiten haben keine.
+  assert.match(home, /<meta name="description" content="Texte und Dateien verschlüsselt teilen[^"]+">/);
+  assert.match(how, /<meta name="description" content="So funktioniert das verschlüsselte Teilen[^"]+">/);
+  assert.ok(!(await (await fetch(backend.baseUrl + '/gibt-es-nicht')).text()).includes('name="description"'));
+  assert.equal((await fetch(backend.baseUrl + '/.user.ini')).status === 200, false, '.user.ini wird nicht ausgeliefert');
   const generator = await (await fetch(backend.baseUrl + '/passwort-generator')).text();
   assert.match(generator, /<p class="hero__more"><a href="\/passwort-generator\/so-funktionierts">So funktioniert’s<\/a><\/p>/);
   const generatorHow = await (await fetch(backend.baseUrl + '/passwort-generator/so-funktionierts')).text();

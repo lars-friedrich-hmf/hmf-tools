@@ -5,6 +5,11 @@ DirectoryIndex index.php
 # Grobe äußere Grenze für Anfragen (51 MB). Das genaue Limit setzt die Anwendung (max_share_bytes).
 LimitRequestBody 53477376
 
+# Versteckte Dateien (z. B. .user.ini) nie ausliefern.
+<FilesMatch "^\.">
+    Require all denied
+</FilesMatch>
+
 <IfModule mod_rewrite.c>
     RewriteEngine On
     RewriteCond %{REQUEST_FILENAME} !-f

@@ -1,6 +1,7 @@
 /node_modules/
 /var/
 /build/
+/release/
 /public/assets/
 /config/config.php
 /tests/.tmp/

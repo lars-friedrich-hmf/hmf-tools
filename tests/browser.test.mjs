@@ -859,10 +859,12 @@ for (const name of selected) {
         await shot(page, `${name}-8-start-${label}.png`);
         const footer = await page.textContent('footer');
         assert.deepEqual(await page.$$eval('footer ul li', (items) => items.map((item) => item.textContent.trim())), ['Datenschutz', 'Impressum', 'Missbrauch melden']);
-        for (const entry of ['Open Source', 'Quellcode', 'Datenschutz', 'Impressum', 'HMF Tools ist ein Projekt von HM Forge.']) assert.ok(footer.includes(entry), entry);
+        for (const entry of ['Open Source', 'git clone', 'Datenschutz', 'Impressum', 'HMF Tools ist ein Projekt von HM Forge.']) assert.ok(footer.includes(entry), entry);
         for (const entry of ['Missbrauch melden']) assert.ok(footer.includes(entry), entry);
         if (!backend.external) {
-          assert.equal(await page.locator('footer .ft__missing').count(), 1, 'lokal ist nur der Quellcode als fehlend markiert');
+          assert.equal(await page.locator('footer .ft__missing').count(), 0);
+          assert.match(await page.getAttribute('footer .ft__clone a', 'href'), /^https:\/\/github\.com\/[a-z0-9-]+\/hmf-tools$/);
+          assert.equal((await page.textContent('footer .ft__clone a')).trim(), 'Klon mich');
           assert.equal(await page.getAttribute('footer .ft__logo', 'href'), 'https://hmforge.de/');
           assert.equal(await page.$eval('footer .ft__logo img', (img) => img.complete && img.naturalWidth > 0), true, 'Logo geladen');
           // Datenschutz, Impressum und Missbrauchsmeldung führen zu hmforge.de.

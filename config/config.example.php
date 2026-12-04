@@ -29,7 +29,7 @@ return [
     // Ziele der Fußzeile. Absolute Adresse (https://…) oder Pfad auf dieser Seite (/…).
     // Ist ein Eintrag null, zeigt die Fußzeile ihn als „noch nicht hinterlegt“ (bei 'source' und 'abuse': kein Eintrag).
     'links' => [
-        'source' => null,                                          // öffentliches Repository
+        'source' => 'https://github.com/lars-friedrich-hmf/hmf-tools',  // Quellcode; bei eigenen Änderungen das eigene Repository eintragen
         'privacy' => 'https://hmforge.de/datenschutzerklaerung/',  // Datenschutzerklärung des Betreibers
         'imprint' => 'https://hmforge.de/impressum/',              // Impressum des Betreibers
         'abuse' => 'https://hmforge.de/erstgespraech/',            // „Missbrauch melden“: Kontaktformular

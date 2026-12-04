@@ -24,7 +24,13 @@ $external = static fn (?string $href): string => $href !== null && !str_starts_w
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="referrer" content="no-referrer">
 <meta name="color-scheme" content="dark">
-<meta name="description" content="Texte und Dateien vorübergehend teilen. Der Browser verschlüsselt alles, bevor es das Gerät verlässt.">
+<?php if ($description !== null): ?>
+<meta name="description" content="<?= $h($description) ?>">
+<meta property="og:description" content="<?= $h($description) ?>">
+<?php endif; ?>
+<meta property="og:title" content="<?= $h($title) ?> · HMF Tools">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="HMF Tools">
 <title><?= $h($title) ?> · HMF Tools</title>
 <link rel="icon" href="<?= $h($assets) ?>/img/hmf-icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="<?= $h($assets) ?>/img/apple-touch-icon.png">

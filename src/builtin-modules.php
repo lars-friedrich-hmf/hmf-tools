@@ -12,12 +12,12 @@ return [
         'label' => 'Teilen',
         'path' => '/',
         'pages' => [
-            '/' => ['view' => 'home', 'title' => 'Passwörter und Dateien sicher verschicken', 'script' => 'home', 'wide' => true, 'index' => true],
-            '/so-funktionierts' => ['view' => 'how', 'title' => 'So funktioniert’s', 'script' => 'how', 'wide' => true, 'index' => true],
+            '/' => ['view' => 'home', 'title' => 'Passwörter und Dateien sicher verschicken', 'description' => 'Texte und Dateien verschlüsselt teilen: ohne Anmeldung, kostenlos. Der Browser verschlüsselt alles, bevor es das Gerät verlässt.', 'script' => 'home', 'wide' => true, 'index' => true],
+            '/so-funktionierts' => ['view' => 'how', 'title' => 'So funktioniert’s', 'description' => 'So funktioniert das verschlüsselte Teilen: Das Paket liegt auf dem Server, der Schlüssel steckt im Link.', 'script' => 'how', 'wide' => true, 'index' => true],
         ],
         // Die Seiten unter /s/ und /d/ sind für jede ID gleich: ein Seitenaufruf verrät und verändert nichts.
         'patterns' => [
-            "#^/s/$id\\z#" => ['view' => 'share', 'title' => 'Freigabe öffnen', 'script' => 'share'],
+            "#^/s/$id\\z#" => ['view' => 'share', 'title' => 'Verschlüsselte Nachricht', 'description' => 'Hier wartet eine verschlüsselte Nachricht. Sie wird erst beim Öffnen abgerufen und im Browser entschlüsselt.', 'script' => 'share'],
             "#^/d/$id\\z#" => ['view' => 'delete', 'title' => 'Freigabe löschen', 'script' => 'delete'],
         ],
     ],
@@ -27,8 +27,8 @@ return [
         'short' => 'Generator',
         'path' => '/passwort-generator',
         'pages' => [
-            '/passwort-generator' => ['view' => 'generator', 'title' => 'Passwort-Generator', 'script' => 'generator', 'index' => true],
-            '/passwort-generator/so-funktionierts' => ['view' => 'generator-how', 'title' => 'So funktioniert der Passwort-Generator', 'index' => true],
+            '/passwort-generator' => ['view' => 'generator', 'title' => 'Passwort-Generator', 'description' => 'Sichere Passwörter per Zufall, direkt im Browser erzeugt. Nichts wird übertragen oder gespeichert.', 'script' => 'generator', 'index' => true],
+            '/passwort-generator/so-funktionierts' => ['view' => 'generator-how', 'title' => 'So funktioniert der Passwort-Generator', 'description' => 'Wie der Passwort-Generator arbeitet: echter Zufall aus dem Browser, nichts wird gesendet.', 'index' => true],
         ],
     ],
 ];

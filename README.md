@@ -27,6 +27,7 @@ Kleine Werkzeuge, die Daten im Browser lassen: Texte und Dateien verschlüsselt 
 | `src/` | PHP: `App.php` (Routing, Seiten, Schnittstelle), `Modules.php` und `builtin-modules.php` (Werkzeuge und ihre Seiten), `Store.php` (SQLite und Chiffrate), `Config.php`, `views/` |
 | `bin/cleanup.php` | Bereinigungsjob |
 | `bin/revoke.php` | Freigaben sperren (Betreiber) |
+| `bin/check.php` | Voraussetzungen des Servers prüfen |
 | `modules/` | weitere Werkzeuge, je ein Ordner (optional, siehe „Module“) |
 | `config/` | `config.example.php` als Vorlage für `config.php` |
 | `var/` | Daten: `shares.sqlite`, `blobs/`, `tmp/` (entsteht beim ersten Upload) |
@@ -103,7 +104,7 @@ Wer `max_share_bytes` anhebt, muss auch `post_max_size` (php.ini) und `LimitRequ
 
 1. Webroot des Servers auf `public/` legen (nicht auf den Projektordner). Apache mit `mod_rewrite` und `mod_headers`; für andere Webserver gilt: alles, was keine Datei unter `public/` ist, geht an `public/index.php`.
 2. Nur über HTTPS ausliefern. Ohne sicheren Kontext stellt der Browser kein Web Crypto bereit.
-3. `config/config.php` anlegen: `env` auf `production`, `hsts` einschalten, Ziele der Fußzeile eintragen, `data_dir` beschreibbar machen.
+3. `config/config.php` anlegen: `env` auf `production`, `hsts` einschalten, Ziele der Fußzeile eintragen, `data_dir` beschreibbar machen. `php bin/check.php` zeigt, ob der Server alles mitbringt.
 4. `npm run build` ausführen (oder den Ordner `public/assets/` und `build/manifest.json` aus einem Build mitliefern).
 5. Bereinigung per Cron: `*/10 * * * * php /pfad/bin/cleanup.php --quiet`
 6. Zugriffslogs des Webservers prüfen: Die Anwendung selbst protokolliert keine Zugriffe und speichert keine IP-Adressen. Pfade enthalten nur die Freigabe-ID, nie ein Geheimnis.

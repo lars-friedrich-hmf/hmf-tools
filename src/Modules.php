@@ -120,6 +120,7 @@ final class Modules
                 'view' => $raw['view'],
                 'file' => $viewDir . '/' . $raw['view'] . '.php',
                 'title' => (string) ($raw['title'] ?? ''),
+                'description' => isset($raw['description']) ? (string) $raw['description'] : null,
                 'script' => $script === null ? null : $assetPrefix . '/js/' . $script . '.js',
                 'wide' => (bool) ($raw['wide'] ?? false),
                 'index' => (bool) ($raw['index'] ?? false),

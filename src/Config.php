@@ -46,7 +46,7 @@ final class Config
         $links = is_array($values['links'] ?? null) ? $values['links'] : [];
         // Betreiber ist HM Forge: Rechtstexte und Kontakt liegen auf hmforge.de. Ein Eintrag mit null blendet das Ziel aus.
         $links += [
-            'source' => null,
+            'source' => 'https://github.com/lars-friedrich-hmf/hmf-tools',
             'privacy' => 'https://hmforge.de/datenschutzerklaerung/',
             'imprint' => 'https://hmforge.de/impressum/',
             'abuse' => 'https://hmforge.de/erstgespraech/',

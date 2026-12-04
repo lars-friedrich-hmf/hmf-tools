@@ -64,7 +64,7 @@ final class App
 
     private function message(int $status, string $title, string $text): never
     {
-        $this->render($status, ['view' => 'message', 'file' => __DIR__ . '/views/message.php', 'title' => $title, 'script' => null, 'wide' => false, 'index' => false], null, ['text' => $text]);
+        $this->render($status, ['view' => 'message', 'file' => __DIR__ . '/views/message.php', 'title' => $title, 'description' => null, 'script' => null, 'wide' => false, 'index' => false], null, ['text' => $text]);
     }
 
     /**
@@ -93,6 +93,7 @@ final class App
         $view = $page['view'];
         $viewFile = $page['file'];
         $title = $page['title'];
+        $description = $page['description'] ?? null;
         $script = $page['script'];
         $wide = $page['wide'];
         $styles = $module['styles'] ?? [];
