@@ -28,6 +28,15 @@ $external = static fn (?string $href): string => $href !== null && !str_starts_w
 <meta name="description" content="<?= $h($description) ?>">
 <meta property="og:description" content="<?= $h($description) ?>">
 <?php endif; ?>
+<?php if ($canonical !== null): ?>
+<link rel="canonical" href="<?= $h($canonical) ?>">
+<meta property="og:url" content="<?= $h($canonical) ?>">
+<meta property="og:image" content="<?= $h($config->siteUrl . $assets) ?>/img/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<?php endif; ?>
+<meta property="og:locale" content="de_DE">
 <meta property="og:title" content="<?= $h($title) ?> · HMF Tools">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="HMF Tools">
@@ -60,6 +69,20 @@ $external = static fn (?string $href): string => $href !== null && !str_starts_w
 </header>
 <main id="inhalt" class="wrap main<?= $wide ? ' main--wide' : '' ?>">
 <?php require $viewFile; ?>
+<?php
+// Öffentliche Seiten verweisen auf die übrigen Werkzeuge.
+$others = $isPublic ? array_values(array_filter($nav, static fn (array $entry): bool => $entry['id'] !== $current)) : [];
+?>
+<?php if ($others !== []): ?>
+<nav class="more-tools" aria-labelledby="more-tools-title">
+  <h2 id="more-tools-title">Weitere Werkzeuge</h2>
+  <ul>
+<?php foreach ($others as $entry): ?>
+    <li><a href="<?= $h($entry['path']) ?>"><strong><?= $h($entry['label']) ?></strong><?php if (($entry['pages'][$entry['path']]['description'] ?? null) !== null): ?><span><?= $h($entry['pages'][$entry['path']]['description']) ?></span><?php endif; ?></a></li>
+<?php endforeach; ?>
+  </ul>
+</nav>
+<?php endif; ?>
 </main>
 <footer class="ft">
   <div class="wrap ft__top">
@@ -100,5 +123,24 @@ $external = static fn (?string $href): string => $href !== null && !str_starts_w
     </div>
   </div>
 </footer>
+<?php if ($isPublic): ?>
+<?= $jsonLd(['@type' => 'Organization', 'name' => 'HM Forge', 'url' => 'https://hmforge.de/']) ?>
+
+<?php if ($isToolPage): ?>
+<?= $jsonLd(array_filter([
+    '@type' => 'WebApplication',
+    'name' => $title,
+    'description' => $description,
+    'url' => $canonical,
+    'applicationCategory' => 'UtilitiesApplication',
+    'operatingSystem' => 'Alle (im Browser)',
+    'inLanguage' => 'de',
+    'isAccessibleForFree' => true,
+    'offers' => ['@type' => 'Offer', 'price' => '0', 'priceCurrency' => 'EUR'],
+    'publisher' => ['@type' => 'Organization', 'name' => 'HM Forge', 'url' => 'https://hmforge.de/'],
+], static fn (mixed $value): bool => $value !== null)) ?>
+
+<?php endif; ?>
+<?php endif; ?>
 </body>
 </html>

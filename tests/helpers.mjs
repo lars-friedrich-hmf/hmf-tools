@@ -46,8 +46,10 @@ async function waitFor(url) {
 
 /**
  * Startet das Backend. Rückgabe: baseUrl, dataDir, configPath, logs() (alles, was der Server protokolliert hat), stop().
+ * Die Tests des Kerns laufen ohne die Module aus modules/, damit sie auch im
+ * exportierten Stand gelten; Tests eines Moduls starten mit { modules: true }.
  */
-export async function startBackend({ maxShareBytes, modulesDir, source } = {}) {
+export async function startBackend({ maxShareBytes, modulesDir, modules = false, source, extra } = {}) {
   if (process.env.HMF_BASE_URL) {
     // Ein lokales, selbst ausgestelltes Zertifikat ist für Node nicht vertrauenswürdig; betrifft nur diesen Testlauf.
     process.env.NODE_TLS_REJECT_UNAUTHORIZED = '0';
@@ -74,8 +76,9 @@ export async function startBackend({ maxShareBytes, modulesDir, source } = {}) {
     configPath,
     `<?php return ['data_dir' => ${JSON.stringify(dataDir)}, 'cleanup_probability' => 0` +
       (maxShareBytes ? `, 'max_share_bytes' => ${maxShareBytes}` : '') +
-      (modulesDir ? `, 'modules_dir' => ${JSON.stringify(modulesDir)}` : '') +
+      (modules ? '' : `, 'modules_dir' => ${JSON.stringify(modulesDir ?? join(dir, 'keine-module'))}`) +
       (source ? `, 'links' => ['source' => ${JSON.stringify(source)}]` : '') +
+      (extra ? `, ${extra}` : '') +
       `];\n`,
   );
   const port = await freePort();

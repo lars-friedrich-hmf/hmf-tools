@@ -534,7 +534,9 @@ test('Seiten: Sicherheitskopfzeilen, keine Cookies, keine fremden Quellen', asyn
     const body = await response.text();
     const headers = response.headers;
     assert.equal(headers.get('set-cookie'), null, path);
-    assert.equal(headers.get('cache-control'), 'no-store', path);
+    // Öffentliche Seiten werden bei jedem Aufruf gegengeprüft, alles andere wird nie zwischengespeichert.
+    const publicPage = ['/', '/so-funktionierts', '/passwort-generator', '/passwort-generator/so-funktionierts'].includes(path);
+    assert.equal(headers.get('cache-control'), publicPage ? 'no-cache' : 'no-store', path);
     assert.equal(headers.get('referrer-policy'), 'no-referrer', path);
     assert.equal(headers.get('x-content-type-options'), 'nosniff', path);
     const csp = headers.get('content-security-policy');
@@ -546,7 +548,8 @@ test('Seiten: Sicherheitskopfzeilen, keine Cookies, keine fremden Quellen', asyn
       assert.match(csp, /form-action 'none'/);
       assert.match(csp, /base-uri 'none'/);
       // Keine eingebetteten Skripte oder Stile, keine fremden Adressen.
-      assert.ok(!/<script(?![^>]*\ssrc=)/.test(body), path);
+      // Einzige Ausnahme: Datenblöcke mit strukturierten Daten, die nicht ausgeführt werden.
+      assert.ok(!/<script(?![^>]*\ssrc=)(?! type="application\/ld\+json">)/.test(body), path);
       assert.ok(!/<style|\sstyle=|\son[a-z]+=/.test(body), path);
       // Nichts wird von fremden Adressen geladen. Nach außen führen nur gewöhnliche Links zu hmforge.de
       // (Datenschutz, Impressum, Missbrauch melden), und die geben weder Herkunft noch Fensterbezug weiter.
@@ -584,7 +587,7 @@ test('Seiten: Sicherheitskopfzeilen, keine Cookies, keine fremden Quellen', asyn
   }
   // Kopfzeile: Teilen, Passwort-Generator, So funktioniert’s.
   assert.match(home, /<nav class="hd__nav"[^>]*>\s*<a class="hd__link" href="\/" aria-current="page">Teilen<\/a>/);
-  assert.equal(home.match(/class="hd__link"/g).length, 2, 'Kopfzeile: nur die Werkzeuge');
+  if (!backend.external) assert.equal(home.match(/class="hd__link"/g).length, 2, 'Kopfzeile: nur die Werkzeuge');
   assert.match(home, /<p class="hero__more"><a href="\/so-funktionierts">So funktioniert’s<\/a><\/p>/);
   const how = await (await fetch(backend.baseUrl + '/so-funktionierts')).text();
   for (const text of ['So läuft es ab', 'Der Link besteht aus zwei Teilen', 'Wer sieht was?', 'Wir (Server)', 'Häufige Fragen', 'Für Techies', 'Unter der Haube', 'AES-256-GCM', 'HKDF-SHA-256', 'PBKDF2-HMAC-SHA-256', 'Forken und selbst hosten', 'AGPL-3.0', 'npm run build']) {

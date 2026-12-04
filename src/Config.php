@@ -26,6 +26,8 @@ final class Config
     public readonly int $tombstoneTtl;
     public readonly float $cleanupProbability;
     public readonly bool $hsts;
+    /** Öffentliche Adresse der Seite ohne Schrägstrich am Ende, z. B. https://example.org. Für Canonical, Sitemap und Vorschau. */
+    public readonly ?string $siteUrl;
     /** Ordner mit weiteren Modulen; null bedeutet <Projekt>/modules. */
     public readonly ?string $modulesDir;
     /** @var array{source: ?string, privacy: ?string, imprint: ?string, abuse: ?string} */
@@ -41,6 +43,8 @@ final class Config
         $this->tombstoneTtl = max(0, (int) ($values['tombstone_ttl'] ?? 7 * 86400));
         $this->cleanupProbability = min(1.0, max(0.0, (float) ($values['cleanup_probability'] ?? 0.02)));
         $this->hsts = (bool) ($values['hsts'] ?? false);
+        $siteUrl = rtrim((string) ($values['site_url'] ?? ''), '/');
+        $this->siteUrl = preg_match('#^https?://[a-z0-9.-]+(:\d+)?\z#i', $siteUrl) === 1 ? $siteUrl : null;
         $this->modulesDir = isset($values['modules_dir']) ? rtrim((string) $values['modules_dir'], '/') : null;
 
         $links = is_array($values['links'] ?? null) ? $values['links'] : [];

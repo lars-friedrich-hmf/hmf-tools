@@ -33,6 +33,9 @@ final class App
             if (str_starts_with($path, '/api/')) {
                 $this->api($method, $path);
             }
+            if (in_array($path, ['/robots.txt', '/sitemap.xml', '/llms.txt'], true) && ($method === 'GET' || $method === 'HEAD')) {
+                $this->discovery($path);
+            }
             $this->page($method, $path);
         } catch (\Throwable $e) {
             // Nur Art und Ort des Fehlers protokollieren, nie Anfragedaten.
@@ -59,12 +62,82 @@ final class App
             header('Allow: GET, HEAD');
             $this->message(405, 'Nicht erlaubt', 'Diese Seite lässt sich nur aufrufen.');
         }
-        $this->render(200, $found['page'], $found['module']);
+        $this->render(200, $found['page'], $found['module'], ['pagePath' => $path]);
     }
 
     private function message(int $status, string $title, string $text): never
     {
         $this->render($status, ['view' => 'message', 'file' => __DIR__ . '/views/message.php', 'title' => $title, 'description' => null, 'script' => null, 'wide' => false, 'index' => false], null, ['text' => $text]);
+    }
+
+    /** Seiten, die in Suchmaschinen erscheinen dürfen: [Adresse, Seite, Modul]. */
+    private function indexablePages(): array
+    {
+        $pages = [];
+        foreach ($this->modules->all() as $module) {
+            foreach ($module['pages'] as $path => $page) {
+                if ($page['index']) {
+                    $pages[] = [$path, $page, $module];
+                }
+            }
+        }
+
+        return $pages;
+    }
+
+    /** robots.txt, sitemap.xml und llms.txt: Wegweiser für Suchmaschinen und KI-Systeme. */
+    private function discovery(string $path): never
+    {
+        $live = $this->config->env === 'production';
+        $site = $this->config->siteUrl;
+        $this->commonHeaders();
+        header_remove('X-Robots-Tag');
+        header('Cache-Control: public, max-age=3600');
+        header("Content-Security-Policy: default-src 'none'; frame-ancestors 'none'");
+
+        if ($path === '/robots.txt') {
+            header('Content-Type: text/plain; charset=utf-8');
+            // Außerhalb des Betriebs bleibt alles gesperrt. Im Betrieb regeln die Seiten selbst (X-Robots-Tag), was erscheint.
+            echo $live ? "User-agent: *\nAllow: /\nDisallow: /api/\n" : "User-agent: *\nDisallow: /\n";
+            if ($live && $site !== null) {
+                echo "\nSitemap: $site/sitemap.xml\n";
+            }
+            exit;
+        }
+        if (!$live || ($path === '/sitemap.xml' && $site === null)) {
+            $this->message(404, 'Seite nicht gefunden', 'Diese Adresse gibt es hier nicht. Vielleicht ist der Link unvollständig.');
+        }
+        $xml = static fn (string $value): string => htmlspecialchars($value, ENT_XML1 | ENT_QUOTES, 'UTF-8');
+        if ($path === '/sitemap.xml') {
+            header('Content-Type: application/xml; charset=utf-8');
+            echo '<?xml version="1.0" encoding="UTF-8"?>' . "\n" . '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' . "\n";
+            foreach ($this->indexablePages() as [$pagePath]) {
+                echo '  <url><loc>' . $xml($site . ($pagePath === '/' ? '/' : $pagePath)) . "</loc></url>\n";
+            }
+            echo "</urlset>\n";
+            exit;
+        }
+        // llms.txt: kurze, sachliche Beschreibung der Seite in Markdown.
+        header('Content-Type: text/plain; charset=utf-8');
+        $base = $site ?? '';
+        echo "# HMF Tools\n\n> Kleine Werkzeuge, die Daten im Browser lassen. Kostenlos, ohne Anmeldung, ohne Cookies und ohne Tracking. Ein Projekt von HM Forge.\n\n";
+        echo "## Werkzeuge\n\n";
+        foreach ($this->modules->all() as $module) {
+            $main = $module['pages'][$module['path']] ?? null;
+            if ($main === null || !$main['index']) {
+                continue;
+            }
+            echo '- [' . $module['label'] . '](' . $base . $module['path'] . ')' . ($main['description'] !== null ? ': ' . $main['description'] : '') . "\n";
+        }
+        echo "\n## Erklärungen\n\n";
+        foreach ($this->modules->all() as $module) {
+            if ($module['how'] !== null && $module['pages'][$module['how']]['index']) {
+                $how = $module['pages'][$module['how']];
+                echo '- [' . $how['title'] . '](' . $base . $module['how'] . ')' . ($how['description'] !== null ? ': ' . $how['description'] : '') . "\n";
+            }
+        }
+        echo "\n## Fakten\n\n- Betreiber: HM Forge (https://hmforge.de/)\n- Sprache: Deutsch\n- Verarbeitung: im Browser des Nutzers; Inhalte verlassen das Gerät nicht unverschlüsselt\n";
+        exit;
     }
 
     /**
@@ -77,7 +150,9 @@ final class App
         $build = $this->buildVersion();
         http_response_code($build === null ? 503 : $status);
         $this->commonHeaders();
-        if ($status === 200 && $page['index'] && $this->config->env === 'production') {
+        // Öffentliche Seiten (Werkzeuge und ihre Erklärungen) dürfen im Betrieb in Suchmaschinen erscheinen.
+        $public = $status === 200 && $page['index'] && $build !== null;
+        if ($public && $this->config->env === 'production') {
             header_remove('X-Robots-Tag');
         }
         header('Content-Type: text/html; charset=utf-8');
@@ -90,6 +165,10 @@ final class App
         $assets = '/assets/' . $build;
         $h = static fn (mixed $value): string => htmlspecialchars((string) $value, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
         $icon = require __DIR__ . '/views/icons.php';
+        // Strukturierte Daten als Datenblock. Er wird nicht ausgeführt; die Kodierung verhindert, dass Inhalte den Block verlassen.
+        $jsonLd = static fn (array $data): string => '<script type="application/ld+json">'
+            . json_encode(['@context' => 'https://schema.org'] + $data, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG | JSON_HEX_AMP | JSON_THROW_ON_ERROR)
+            . '</script>';
         $view = $page['view'];
         $viewFile = $page['file'];
         $title = $page['title'];
@@ -101,8 +180,30 @@ final class App
         // Erklärseite des Werkzeugs, zu dem die aktuelle Seite gehört.
         $howUrl = $module['how'] ?? null;
         $nav = array_values(array_filter($this->modules->all(), static fn (array $entry): bool => $entry['nav']));
+        $pagePath = $vars['pagePath'] ?? null;
+        $isPublic = $public;
+        // Vollständige Adresse der Seite, wenn die öffentliche Adresse hinterlegt ist.
+        $canonical = $public && $pagePath !== null && $config->siteUrl !== null ? $config->siteUrl . $pagePath : null;
+        $isToolPage = $public && $module !== null && $pagePath === $module['path'];
         extract($vars, EXTR_SKIP);
+
+        if (!$public) {
+            require __DIR__ . '/views/layout.php';
+            exit;
+        }
+        // Öffentliche Seiten enthalten nichts Vertrauliches und dürfen zwischengespeichert werden, werden aber
+        // bei jedem Aufruf gegengeprüft: nach einem Update zeigt nie eine alte Seite auf entfernte Dateien.
+        ob_start();
         require __DIR__ . '/views/layout.php';
+        $body = (string) ob_get_clean();
+        $etag = '"' . substr(hash('sha256', $body), 0, 32) . '"';
+        header('Cache-Control: no-cache');
+        header('ETag: ' . $etag);
+        if (trim((string) ($_SERVER['HTTP_IF_NONE_MATCH'] ?? '')) === $etag) {
+            http_response_code(304);
+            exit;
+        }
+        echo $body;
         exit;
     }
 

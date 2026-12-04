@@ -23,6 +23,10 @@ return [
     // Anteil der Uploads, die zusätzlich die Bereinigung anstoßen (0 = nur per Cron, siehe bin/cleanup.php).
     'cleanup_probability' => 0.02,
 
+    // Öffentliche Adresse der Seite, ohne Schrägstrich am Ende. Daraus entstehen Canonical-Angaben, Sitemap und
+    // Link-Vorschau. Ohne Angabe entfallen sie.
+    'site_url' => null,
+
     // Strict-Transport-Security senden. Nur einschalten, wenn die Seite dauerhaft über HTTPS läuft.
     'hsts' => false,
 

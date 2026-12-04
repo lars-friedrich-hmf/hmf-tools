@@ -90,6 +90,7 @@ Der Build bündelt und minifiziert nicht. Er kopiert die Dateien unter einen Pfa
 | `max_total_bytes` | 5 GiB | Obergrenze aller aktiven Freigaben zusammen |
 | `tombstone_ttl` | 7 Tage | Dauer des Vermerks ohne Inhalt nach dem Ende einer Freigabe |
 | `cleanup_probability` | 0,02 | Anteil der Uploads, die zusätzlich die Bereinigung anstoßen |
+| `site_url` | `null` | Öffentliche Adresse der Seite; daraus entstehen Canonical-Angaben, Sitemap und Link-Vorschau |
 | `hsts` | `false` | `Strict-Transport-Security` senden |
 | `links.source` | `null` | Adresse des öffentlichen Repositorys |
 | `links.privacy` | `https://hmforge.de/datenschutzerklaerung/` | Datenschutzerklärung |

@@ -104,6 +104,12 @@ $faq = [
 <?php endforeach; ?>
   </div>
 </section>
+<?= $jsonLd(['@type' => 'FAQPage', 'mainEntity' => array_map(static fn (array $entry): array => [
+    '@type' => 'Question',
+    'name' => $entry[0],
+    'acceptedAnswer' => ['@type' => 'Answer', 'text' => $entry[1]],
+], $faq)]) ?>
+
 
 <section class="techies" id="techies" aria-labelledby="tech-title">
   <header class="techies__head">
