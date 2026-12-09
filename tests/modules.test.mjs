@@ -35,7 +35,7 @@ before(async () => {
       },
     ]`,
     {
-      main: '<h1>Beispiel</h1><p class="hero__more"><a href="<?= $h($howUrl) ?>">So funktioniert’s</a></p>',
+      main: '<h1>Beispiel</h1><p class="how-link"><a href="<?= $h($howUrl) ?>">So funktioniert’s</a></p>',
       how: '<h1>Erklärung zum Beispiel</h1>',
     },
   );

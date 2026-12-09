@@ -299,7 +299,7 @@ form.addEventListener('submit', async (event) => {
     const report = (fraction) => {
       const percent = Math.round(fraction * 100);
       setProgress(progress, fraction, `Verschlüsselte Daten werden hochgeladen … ${percent} %`);
-      if (film) film.setProgress(fraction, `Upload ${percent} %`);
+      if (film) film.setProgress(fraction);
     };
     report(0);
     const created = await createShare({

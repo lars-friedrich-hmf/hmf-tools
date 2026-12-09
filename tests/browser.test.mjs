@@ -142,6 +142,8 @@ for (const name of selected) {
 
       await home.click('#copy-read');
       await home.waitForFunction(() => document.querySelector('#copy-status').textContent !== '');
+      // Kopieren meldet in jedem Browser Erfolg, nicht nur dort, wo sich die Zwischenablage auslesen lässt.
+      assert.equal(await home.textContent('#copy-status'), 'Leselink kopiert.');
       if (name === 'chromium') {
         assert.equal(await home.textContent('#copy-status'), 'Leselink kopiert.');
         assert.equal(await home.evaluate(() => navigator.clipboard.readText()), readLink);
@@ -712,6 +714,11 @@ for (const name of selected) {
       assert.equal(await page.isVisible(visible('result')), false);
       for (const stage of ['is-gather', 'is-closed', 'is-locked', 'is-keyed', 'is-link', 'is-joined']) {
         await page.waitForFunction((name) => document.querySelector('#film').classList.contains(name), stage);
+        if (stage === 'is-gather') {
+          // Statusanzeige unter dem Paket.
+          assert.match(await page.textContent('.film__caption'), /^Wird verschlüsselt … \d{1,3} %$/);
+          assert.equal(await page.$eval('.film__meter', (meter) => getComputedStyle(meter).opacity) > 0, true);
+        }
         if (stage === 'is-locked') await shot(page, `${name}-15-film-verschlossen.png`);
         if (stage === 'is-joined') {
           // Paket und Schlüssel zeigen die echten Werte: Adresse und geheimer Teil des Links.

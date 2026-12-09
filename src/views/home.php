@@ -21,7 +21,6 @@ $facts = [
   <p class="eyebrow">Ohne Anmeldung · Sicher · Kostenlos</p>
   <h1>Passwörter und Dateien sicher verschicken</h1>
   <p class="hero__lead">Der Browser verschlüsselt alles, bevor es das Gerät verlässt. Öffnen kann nur, wer den vollständigen Link hat.</p>
-  <p class="hero__more"><a href="<?= $h($howUrl) ?>">So funktioniert’s</a></p>
 </section>
 
 <noscript>
@@ -223,6 +222,7 @@ $facts = [
   </div>
 </section>
 
+<p class="how-link"><a href="<?= $h($howUrl) ?>">So funktioniert’s</a></p>
 <p class="explain">Der Schlüssel steckt im Leselink. Er gehört nur an Personen, die den Inhalt sehen dürfen.</p>
 
 <?php require __DIR__ . '/flow.php'; ?>

@@ -588,7 +588,9 @@ test('Seiten: Sicherheitskopfzeilen, keine Cookies, keine fremden Quellen', asyn
   // Kopfzeile: Teilen, Passwort-Generator, So funktioniert’s.
   assert.match(home, /<nav class="hd__nav"[^>]*>\s*<a class="hd__link" href="\/" aria-current="page">Teilen<\/a>/);
   if (!backend.external) assert.equal(home.match(/class="hd__link"/g).length, 2, 'Kopfzeile: nur die Werkzeuge');
-  assert.match(home, /<p class="hero__more"><a href="\/so-funktionierts">So funktioniert’s<\/a><\/p>/);
+  // „So funktioniert’s“ steht unter der Eingabe, nicht im Kopf der Seite.
+  assert.match(home, /<\/section>[\s\S]*<p class="how-link"><a href="\/so-funktionierts">So funktioniert’s<\/a><\/p>/);
+  assert.ok(!/<section class="hero">(?:(?!<\/section>)[\s\S])*So funktioniert’s/.test(home));
   const how = await (await fetch(backend.baseUrl + '/so-funktionierts')).text();
   for (const text of ['So läuft es ab', 'Der Link besteht aus zwei Teilen', 'Wer sieht was?', 'Wir (Server)', 'Häufige Fragen', 'Für Techies', 'Unter der Haube', 'AES-256-GCM', 'HKDF-SHA-256', 'PBKDF2-HMAC-SHA-256', 'Forken und selbst hosten', 'AGPL-3.0', 'npm run build']) {
     assert.ok(how.includes(text), text);
@@ -602,7 +604,7 @@ test('Seiten: Sicherheitskopfzeilen, keine Cookies, keine fremden Quellen', asyn
   assert.ok(!(await (await fetch(backend.baseUrl + '/gibt-es-nicht')).text()).includes('name="description"'));
   assert.equal((await fetch(backend.baseUrl + '/.user.ini')).status === 200, false, '.user.ini wird nicht ausgeliefert');
   const generator = await (await fetch(backend.baseUrl + '/passwort-generator')).text();
-  assert.match(generator, /<p class="hero__more"><a href="\/passwort-generator\/so-funktionierts">So funktioniert’s<\/a><\/p>/);
+  assert.match(generator, /<p class="how-link"><a href="\/passwort-generator\/so-funktionierts">So funktioniert’s<\/a><\/p>/);
   const generatorHow = await (await fetch(backend.baseUrl + '/passwort-generator/so-funktionierts')).text();
   for (const text of ['So funktioniert der Passwort-Generator', 'Für Techies', 'crypto.getRandomValues', 'Fisher-Yates']) assert.ok(generatorHow.includes(text), text);
   for (const text of ['Passwort-Generator', 'Neu erzeugen', 'Ähnliche Zeichen vermeiden', 'nicht an den Server gesendet']) assert.ok(generator.includes(text), text);

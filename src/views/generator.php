@@ -3,7 +3,6 @@
   <p class="eyebrow">Im Browser erzeugt · Nichts wird übertragen</p>
   <h1>Passwort-Generator</h1>
   <p>Sichere Passwörter per Zufall. Das Passwort entsteht im Browser, wird nirgends gespeichert und nicht an den Server gesendet.</p>
-  <p class="hero__more"><a href="<?= $h($howUrl) ?>">So funktioniert’s</a></p>
 </section>
 
 <noscript>
@@ -28,4 +27,5 @@
   </form>
 </section>
 
+<p class="how-link"><a href="<?= $h($howUrl) ?>">So funktioniert’s</a></p>
 <p class="explain">Der Zufall stammt aus dem Zufallsgenerator des Browsers (Web Crypto). Ein Passwort gehört in einen Passwortmanager. Zum Weitergeben eignet sich eine <a href="/">verschlüsselte Freigabe</a>.</p>

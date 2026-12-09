@@ -12,7 +12,7 @@ export function filmAvailable() {
 
 /**
  * Startet den Film. sources: Elemente des Formulars, die ins Paket gezogen werden.
- * Rückgabe: setProgress(Anteil, Text), finish({address, secret, target, reveal}), abort().
+ * Rückgabe: setProgress(Anteil), finish({address, secret, target, reveal}), abort().
  */
 export function startFilm(root, sources) {
   const part = (name) => root.querySelector(`.film__${name}`);
@@ -27,6 +27,8 @@ export function startFilm(root, sources) {
   let skipped = false;
   let ended = false;
   let finishing = false;
+  let uploaded = 0;
+  let shown = 0;
 
   const act = (name) => root.classList.add(name);
   const say = (text) => {
@@ -122,10 +124,25 @@ export function startFilm(root, sources) {
     requestAnimationFrame(step);
   }
 
+  // Statusanzeige unter dem Paket: läuft gleichmäßig von 0 bis 100 %, aber nie schneller als die Arbeit.
+  // Das Verschlüsseln zählt als erstes Drittel, der Upload als Rest.
+  const started = performance.now();
+  const RAMP_MS = 2400;
+  const tick = (now) => {
+    if (ended) return;
+    const allowed = finishing ? 1 : 0.3 + 0.65 * uploaded;
+    shown = skipped && finishing ? 1 : Math.max(shown, Math.min(allowed, (now - started) / RAMP_MS));
+    meter.style.setProperty('--p', String(shown));
+    if (root.classList.contains('is-loading')) say(`Wird verschlüsselt … ${Math.round(shown * 100)} %`);
+    requestAnimationFrame(tick);
+  };
+
   root.classList.remove(...ACTS);
   root.hidden = false;
   void root.offsetWidth; // Ausgangszustand festhalten, damit die Übergänge anlaufen
   act('is-on');
+  act('is-loading');
+  requestAnimationFrame(tick);
   skipButton.addEventListener('click', skip);
   document.addEventListener('keydown', onKey);
   root.focus({ preventScroll: true });
@@ -167,21 +184,23 @@ export function startFilm(root, sources) {
   })();
 
   return {
-    /** Fortschritt des Uploads: der einzige Text im Film, sichtbar vom Einpacken bis der Upload fertig ist. */
-    setProgress(fraction, text) {
-      if (ended || finishing) return;
-      act('is-loading');
-      meter.style.setProperty('--p', String(Math.max(0, Math.min(1, fraction ?? 0))));
-      say(text);
+    /** Tatsächlicher Fortschritt des Uploads (0 bis 1). Die Anzeige läuft ihm nie voraus. */
+    setProgress(fraction) {
+      if (ended) return;
+      uploaded = Math.max(uploaded, Math.max(0, Math.min(1, fraction ?? 0)));
     },
 
     /** Die Arbeit ist getan: Film zu Ende spielen und in die Ergebnisansicht überblenden. Wirft nie. */
     async finish({ address, secret, target, reveal }) {
       finishing = true;
-      root.classList.remove('is-loading');
-      say('');
+      uploaded = 1;
       try {
         await intro;
+        // Die Anzeige läuft sichtbar bis 100 %, bevor das Paket zum Link wird.
+        while (!ended && !skipped && shown < 1) await wait(40);
+        if (!skipped) await wait(180);
+        root.classList.remove('is-loading');
+        say('');
         if (!ended) {
           root.classList.remove('is-wait');
           act('is-link');

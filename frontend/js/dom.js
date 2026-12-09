@@ -46,26 +46,47 @@ export function appConfig() {
   return { maxShareBytes: Number(data.maxShareBytes), maxOpensLimit: Number(data.maxOpens) };
 }
 
+/**
+ * Kopiert über ein unsichtbares Textfeld. Muss direkt im Klick laufen: Mobilgeräte (vor allem iOS) erlauben
+ * das Kopieren nur während der Bedienung und nur aus einem bearbeitbaren, sichtbaren Feld.
+ */
+function copyWithSelection(text) {
+  const area = document.createElement('textarea');
+  area.value = text;
+  area.className = 'copy-buffer';
+  area.setAttribute('aria-hidden', 'true');
+  area.setAttribute('tabindex', '-1');
+  // Bearbeitbar, aber ohne Bildschirmtastatur.
+  area.contentEditable = 'true';
+  area.readOnly = true;
+  const previous = document.activeElement;
+  document.body.append(area);
+  let ok = false;
+  try {
+    const range = document.createRange();
+    range.selectNodeContents(area);
+    const selection = window.getSelection();
+    selection.removeAllRanges();
+    selection.addRange(range);
+    area.focus({ preventScroll: true });
+    area.setSelectionRange(0, text.length);
+    ok = document.execCommand('copy');
+  } catch {
+    ok = false;
+  }
+  area.remove();
+  if (previous && typeof previous.focus === 'function') previous.focus({ preventScroll: true });
+  return ok;
+}
+
 export async function copyText(text) {
+  // Erst der Weg, der überall während eines Klicks funktioniert; danach die neuere Schnittstelle.
+  if (copyWithSelection(text)) return true;
   try {
     await navigator.clipboard.writeText(text);
     return true;
   } catch {
-    // Ältere Browser oder verweigerte Berechtigung: Auswahl kopieren.
-    const area = document.createElement('textarea');
-    area.value = text;
-    area.setAttribute('readonly', '');
-    area.className = 'visually-hidden';
-    document.body.append(area);
-    area.select();
-    let ok = false;
-    try {
-      ok = document.execCommand('copy');
-    } catch {
-      ok = false;
-    }
-    area.remove();
-    return ok;
+    return false;
   }
 }
 
